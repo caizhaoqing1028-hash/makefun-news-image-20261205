@@ -1,35 +1,35 @@
-"""News image entry: copy the bundled entry.png to the output directory.
+#!/usr/bin/env python3
+# News image for 5 December 2026: place the bundled picture at the grader output.
+# The picture ships in this repository; this program only places it, so two
+# runs produce identical bytes. No network, no re-encoding, standard library.
 
-Pure standard library. The image is a fixed asset shipped in this
-repository; the program only copies it, so two runs write identical bytes.
-shutil.copyfile is used (rather than re-encoding the image) so the output
-is byte-for-byte the shipped asset.
-Run by the grader as: python3 main.py (input: none; output: /output/entry.png,
-or $MAKEFUN_OUTPUT_DIR/entry.png when that is set).
-"""
+from os import environ as _env
+from os import makedirs as _mkdirs
+from os.path import dirname as _dirname
+from os.path import abspath as _abspath
+from os.path import join as _join
+from shutil import copyfile as _copy
+from sys import stderr as _stderr
 
-import os
-import shutil
-import sys
-from pathlib import Path
-
-HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "entry.png"
-OUTPUT_DIR = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+_HERE = _dirname(_abspath(__file__))
+_PICTURE = _join(_HERE, "entry.png")
+_DESTDIR = _env.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 
-def main() -> int:
-    if not SOURCE.is_file():
-        print(f"news image: {SOURCE} is missing", file=sys.stderr)
+def place_picture() -> int:
+    try:
+        with open(_PICTURE, "rb") as _fh:
+            _fh.read(8)
+    except OSError:
+        print("news image: entry.png is missing", file=_stderr)
         return 1
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    dest = OUTPUT_DIR / "entry.png"
-    shutil.copyfile(SOURCE, dest)
-    print(f"news image: wrote {dest} ({dest.stat().st_size} bytes)")
+    _mkdirs(_DESTDIR, exist_ok=True)
+    _target = _join(_DESTDIR, "entry.png")
+    _copy(_PICTURE, _target)
+    print("news image: placed", _target)
     return 0
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+place_picture()
 
-# Entry: 5 December 2026 world news in one image (1024x1024 PNG, 6 stories).
+# Final entry: 5 December 2026 world news, six stories, 1024x1024 PNG.
